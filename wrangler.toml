@@ -1,0 +1,57 @@
+# Cloudflare Worker config for form-lead-router.
+#
+# Deploy:            npx wrangler deploy
+# Set a secret:      npx wrangler secret put CLICKUP_TOKEN
+# Check what's live: open the Worker URL in a browser (GET / returns a config report)
+#
+# ---------------------------------------------------------------------------
+# TWO TIERS. Tier 1 alone is a complete, shippable lead flow.
+#
+#   TIER 1  ClickUp only.  CLICKUP_TOKEN + CLICKUP_LIST_ID (+ CLICKUP_ASSIGNEE).
+#           Contact form -> ClickUp task -> ClickUp emails the assignee.
+#           No Azure, no admin consent, no IT person. Works on any ClickUp plan.
+#
+#   TIER 2  Adds Microsoft Graph for a branded email sent from your own address
+#           and an automatic Outlook calendar follow-up. Needs a 365 admin once.
+#
+# A half-filled Microsoft config is treated as "not configured", so a missing
+# MS value can never stop a lead reaching ClickUp.
+# ---------------------------------------------------------------------------
+
+name = "form-lead-router"
+main = "src/worker.js"
+compatibility_date = "2026-07-17"
+
+[vars]
+# ---- demo / testing ----
+MOCK_MODE             = ""   # "1" = validate and report, send nothing. Turn OFF before launch.
+
+# ---- safe to commit (not secret) ----
+ALLOWED_ORIGIN        = "*"  # lock this down to your site's origin before launch
+FOLLOWUP_OFFSET_HOURS = "24" # calendar follow-up, hours after the lead
+TASK_TITLE_PREFIX     = "Lead: "
+FALLBACK_CONTACT_MESSAGE = "We could not record that. Please try again shortly."
+
+# ---- EMAIL: Resend (the easy path — one API key, no DNS) ----
+NOTIFY_TO             = ""   # where lead notification emails land
+RESEND_FROM           = ""   # leave empty to use Resend's test address.
+                              # For production, verify your domain on Resend.
+
+# ---- TIER 1: ClickUp (the priority-1 path) ----
+CLICKUP_LIST_ID       = ""   # numeric ID from the target list's URL
+CLICKUP_ASSIGNEE      = ""   # ClickUp user ID. Assigning the task is what
+                              # makes ClickUp email that person.
+CLICKUP_STATUS        = ""   # leave EMPTY to use the list's own default status.
+CLICKUP_TAG           = ""   # leave EMPTY unless the tag already exists in the Space.
+
+# ---- TIER 2: Microsoft Graph (optional — branded email + calendar) ----
+MS_MAILBOX            = ""   # mailbox to send FROM / whose calendar gets the event
+MS_TENANT_ID          = ""   # Entra tenant (directory) ID
+MS_CLIENT_ID          = ""   # App registration (client) ID
+
+# SECRETS — never put values here. Set via `wrangler secret put <NAME>`:
+#   CLICKUP_TOKEN      (Tier 1)
+#   MS_CLIENT_SECRET   (Tier 2)
+#   SHARED_SECRET      (recommended) — a random string the caller must send back
+#                      in the X-Shared-Secret header. Without this, anyone who
+#                      finds the *.workers.dev URL can post tasks into your list.

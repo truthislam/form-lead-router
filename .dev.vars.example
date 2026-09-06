@@ -1,0 +1,36 @@
+# Copy to ".dev.vars" for local testing (npx wrangler dev).
+# .dev.vars is git-ignored — never commit real secrets.
+# In production set the SECRET ones with `wrangler secret put <NAME>`.
+
+# ===== DEMO =====
+# "1" = the Worker validates the lead and reports what it WOULD do, sending nothing.
+# Lets you test the form end to end before any real credentials exist.
+MOCK_MODE="1"
+
+# ===== SECURITY (recommended) =====
+# Any random string. If set, every POST must send it back in the X-Shared-Secret
+# header, or the Worker returns 401. Generate one with: openssl rand -hex 32
+SHARED_SECRET=""
+
+# ===== TIER 1 — CLICKUP (the whole priority-1 flow) =====
+CLICKUP_TOKEN=""         # ClickUp API token, starts with "pk_"   <-- SECRET
+CLICKUP_LIST_ID=""       # numeric ID of the target list
+CLICKUP_ASSIGNEE=""      # numeric ClickUp user ID — assigning a task is what
+                         # triggers ClickUp's own notification email
+CLICKUP_STATUS=""        # leave empty = list default. Safer.
+CLICKUP_TAG=""           # leave empty unless the tag already exists
+
+# ===== TIER 2 — MICROSOFT GRAPH (optional: branded email + auto calendar event) =====
+MS_TENANT_ID=""          # Entra tenant (directory) ID
+MS_CLIENT_ID=""          # App registration (client) ID
+MS_CLIENT_SECRET=""      # App registration client secret   <-- SECRET
+MS_MAILBOX=""            # e.g. you@yourdomain.com
+NOTIFY_TO=""             # usually the same as MS_MAILBOX
+
+# ===== OPTIONAL =====
+ALLOWED_ORIGIN="https://www.yourdomain.com"
+FOLLOWUP_OFFSET_HOURS="24"
+TASK_TITLE_PREFIX="Lead: "
+FALLBACK_CONTACT_MESSAGE="We could not record that. Please try again shortly."
+RESEND_API_KEY=""        # <-- SECRET, from https://resend.com/api-keys
+RESEND_FROM=""
