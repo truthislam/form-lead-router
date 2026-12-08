@@ -1,5 +1,9 @@
 # form-lead-router
 
+[![tests](https://github.com/truthislam/form-lead-router/actions/workflows/test.yml/badge.svg)](https://github.com/truthislam/form-lead-router/actions/workflows/test.yml)
+
+**Skills shown:** Cloudflare Workers · ClickUp API · email integration · fault isolation · Vitest
+
 A single Cloudflare Worker that turns a website contact-form submission into a
 ClickUp task, with an optional email notification and an optional Outlook
 calendar follow-up. Point any form's POST at this Worker — directly, or
@@ -136,6 +140,12 @@ npm test
 Unit tests cover request parsing, the shared-secret auth gate, honeypot and
 validation handling, `MOCK_MODE`, and each integration path with `fetch`
 mocked — no live ClickUp/Microsoft/Resend credentials needed to run them.
+
+## How this was built
+
+Built with AI, openly. I'm not a programmer by training; the code was written by Claude (Anthropic's AI)
+under my direction. It is the lead router behind a live client site (a Pennsylvania CPA firm), rebuilt here
+as a generic version with no client names, IDs or addresses.
 
 ## License
 
